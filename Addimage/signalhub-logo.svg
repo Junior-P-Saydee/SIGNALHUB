@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="64" viewBox="0 0 280 64" role="img" aria-labelledby="title desc">
+  <title id="title">SIGNALHUB logo</title>
+  <desc id="desc">A green signal-node symbol beside the SIGNALHUB wordmark.</desc>
+  <g transform="translate(2 4)">
+    <rect width="56" height="56" rx="16" fill="#245c49"/>
+    <circle cx="28" cy="28" r="5" fill="#d4ef89"/>
+    <path d="M28 23a5 5 0 0 1 5 5" fill="none" stroke="#d4ef89" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M28 17a11 11 0 0 1 11 11" fill="none" stroke="#d4ef89" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M28 11a17 17 0 0 1 17 17" fill="none" stroke="#d4ef89" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="28" cy="28" r="2" fill="#245c49"/>
+  </g>
+  <text x="70" y="40" fill="#183e32" font-family="Aptos, Segoe UI, sans-serif" font-size="25" font-weight="800" letter-spacing="1.5">SIGNAL<tspan fill="#d76e50">HUB</tspan></text>
+</svg>
