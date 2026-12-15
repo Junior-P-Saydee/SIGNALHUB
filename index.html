@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f3ec">
+  <meta name="description" content="A thoughtful search desk for finding useful information across the internet, curated by Junior P. Saydee.">
+  <link rel="icon" href="signalhub-mark.svg" type="image/svg+xml">
+  <title>SIGNALHUB | The Search Desk</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f4f3ec;
+      --ink: #172722;
+      --muted: #64736c;
+      --line: #d7ddd4;
+      --green: #245c49;
+      --green-dark: #183e32;
+      --lime: #d4ef89;
+      --coral: #d76e50;
+      --white: #fffefa;
+      --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      --sans: "Aptos", "Segoe UI Variable", "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      min-width: 320px;
+      margin: 0;
+      background-color: var(--paper);
+      background-image: radial-gradient(#8b9b8a 0.55px, transparent 0.55px);
+      background-size: 15px 15px;
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    button, input, select { font: inherit; }
+    .shell { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+
+    .topbar {
+      min-height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; }
+    .brand-logo { width: 190px; height: auto; display: block; }
+    .brand-mark { display: none; }
+    .brand-name { display: none; }
+    .topnav { display: flex; align-items: center; gap: 27px; color: var(--muted); font-size: .78rem; }
+    .topnav a { text-decoration: none; }
+    .topnav a:hover, .topnav a:focus-visible { color: var(--green); }
+    .date-stamp { color: var(--muted); font-size: .7rem; letter-spacing: .04em; }
+
+    .main { padding-block: 74px 76px; }
+    .hero { max-width: 850px; margin-inline: auto; text-align: center; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 18px;
+      color: var(--green);
+      font-size: .68rem;
+      font-weight: 750;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { width: 19px; height: 1px; background: var(--coral); content: ""; }
+    h1 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(3.2rem, 7vw, 5.6rem);
+      font-weight: 500;
+      letter-spacing: -.055em;
+      line-height: .98;
+    }
+    h1 em { color: var(--green); font-weight: 400; }
+    .lede { max-width: 500px; margin: 18px auto 29px; color: var(--muted); font-size: .96rem; line-height: 1.7; }
+
+    .search-desk {
+      width: min(100%, 790px);
+      margin: 0 auto;
+      padding: 18px;
+      border: 1px solid #d5dbd1;
+      background: var(--white);
+      box-shadow: 0 16px 38px rgba(27, 55, 42, .07);
+      text-align: left;
+    }
+    .search-modes { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 14px; scrollbar-width: thin; }
+    .mode {
+      min-height: 35px;
+      flex: 0 0 auto;
+      padding: 0 13px;
+      border: 1px solid transparent;
+      border-radius: 2px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: .75rem;
+      transition: background .18s ease, color .18s ease, border-color .18s ease;
+    }
+    .mode:hover { border-color: var(--line); color: var(--green-dark); }
+    .mode[aria-pressed="true"] { border-color: var(--green); background: var(--green); color: white; }
+    .search-row { min-height: 61px; display: flex; align-items: stretch; border: 1px solid #bac8bb; background: white; }
+    .search-symbol { width: 54px; flex: 0 0 auto; display: grid; place-items: center; color: var(--green); }
+    .search-symbol svg { width: 20px; height: 20px; }
+    .query {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: .95rem;
+    }
+    .query::placeholder { color: #89968e; }
+    .search-row:focus-within { outline: 2px solid rgba(36, 92, 73, .25); outline-offset: 2px; }
+    .search-submit {
+      min-width: 112px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 5px;
+      border: 0;
+      border-radius: 1px;
+      background: var(--green);
+      color: white;
+      cursor: pointer;
+      font-size: .8rem;
+      font-weight: 700;
+      transition: background .18s ease;
+    }
+    .search-submit:hover { background: var(--green-dark); }
+    .search-submit svg { width: 15px; height: 15px; }
+    .desk-meta { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 13px 3px 0; }
+    .provider-control { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .72rem; }
+    .provider-control select { border: 0; background: transparent; color: var(--green-dark); cursor: pointer; font-size: .74rem; font-weight: 700; }
+    .shortcut { color: #87928b; font-size: .68rem; }
+    kbd { padding: 2px 5px; border: 1px solid var(--line); border-radius: 2px; background: var(--paper); color: var(--muted); font: inherit; }
+
+    .suggestions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 20px 0 0; }
+    .suggestions-label { margin-right: 2px; color: var(--muted); font-size: .7rem; }
+    .suggestion {
+      padding: 7px 11px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: rgba(255, 254, 250, .75);
+      color: #42584d;
+      cursor: pointer;
+      font-size: .72rem;
+      transition: border-color .18s ease, background .18s ease;
+    }
+    .suggestion:hover { border-color: var(--green); background: white; }
+
+    .lower-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(260px, .65fr); gap: 56px; margin-top: 85px; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 18px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+    .section-kicker { margin: 0 0 8px; color: var(--coral); font-size: .65rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+    h2 { margin: 0; font-family: var(--serif); font-size: 1.85rem; font-weight: 500; letter-spacing: -.035em; }
+    .section-note { margin: 0; color: var(--muted); font-size: .72rem; }
+    .source-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+    .source {
+      min-height: 78px;
+      display: grid;
+      grid-template-columns: 39px minmax(0, 1fr) 18px;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--line);
+      text-decoration: none;
+      transition: color .18s ease;
+    }
+    .source:hover { color: var(--green); }
+    .source-icon { width: 37px; height: 37px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: rgba(255,255,255,.62); color: var(--green); font-family: var(--serif); font-size: 1rem; font-style: italic; }
+    .source-name { display: block; font-size: .82rem; font-weight: 700; }
+    .source-desc { display: block; margin-top: 4px; color: var(--muted); font-size: .69rem; line-height: 1.4; }
+    .source-arrow { color: var(--coral); font-size: .9rem; }
+
+    .side-panel { align-self: start; }
+    .recent-head { display: flex; align-items: end; justify-content: space-between; gap: 12px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+    .clear-recent { padding: 4px 0; border: 0; background: transparent; color: var(--green); cursor: pointer; font-size: .7rem; text-decoration: underline; text-underline-offset: 3px; }
+    .recent-list { margin: 0; padding: 0; list-style: none; }
+    .recent-item { display: flex; align-items: center; gap: 10px; min-height: 49px; border-bottom: 1px solid var(--line); }
+    .recent-item svg { width: 14px; height: 14px; flex: 0 0 auto; color: #85938a; }
+    .recent-query { overflow: hidden; padding: 8px 0; border: 0; background: transparent; color: #40564a; cursor: pointer; font-size: .75rem; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+    .recent-query:hover { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
+    .empty-recent { padding: 17px 0; color: var(--muted); font-size: .76rem; line-height: 1.6; }
+    .privacy-note { margin: 21px 0 0; padding: 14px; border-left: 2px solid var(--lime); background: rgba(212, 239, 137, .2); color: #53645a; font-size: .71rem; line-height: 1.6; }
+    .ad-placement { min-height: 90px; margin: 34px auto 0; padding: 12px; border: 1px solid var(--line); background: rgba(255, 254, 250, .75); text-align: center; }
+    .ad-label { margin: 0 0 8px; color: var(--muted); font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; }
+    .ad-placement .adsbygoogle { display: block; min-height: 50px; }
+    .partner-recommendations { margin-top: 30px; padding: 18px; border: 1px solid var(--line); background: rgba(255, 254, 250, .75); }
+    .partner-recommendations h3 { margin: 0; font-family: var(--serif); font-size: 1.25rem; font-weight: 500; }
+    .partner-disclosure { margin: 8px 0 12px; color: var(--muted); font-size: .69rem; line-height: 1.5; }
+    .partner-list { display: grid; gap: 8px; }
+    .partner-offer { display: grid; gap: 3px; }
+    .partner-link { color: var(--green); font-size: .77rem; font-weight: 700; text-underline-offset: 3px; }
+    .partner-description { margin: 0; color: var(--muted); font-size: .69rem; line-height: 1.5; }
+
+    footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: .69rem; }
+    footer p { margin: 0; }
+    footer a { color: var(--green); text-decoration: none; }
+    :focus-visible { outline: 2px solid var(--coral); outline-offset: 3px; }
+
+    @media (max-width: 760px) {
+      .shell { width: min(100% - 36px, 600px); }
+      .topbar { min-height: 68px; }
+      .topnav { gap: 15px; }
+      .date-stamp { display: none; }
+      .main { padding-block: 57px 58px; }
+      .lower-grid { grid-template-columns: 1fr; gap: 49px; margin-top: 65px; }
+      .section-heading { align-items: flex-start; flex-direction: column; gap: 7px; }
+      .recent-head { align-items: flex-end; }
+    }
+    @media (max-width: 500px) {
+      .shell { width: calc(100% - 30px); }
+      .brand-logo { width: 168px; }
+      .brand { gap: 8px; }
+      .topnav { gap: 11px; font-size: .7rem; }
+      .topnav a:last-child { display: none; }
+      .main { padding-top: 48px; }
+      h1 { font-size: clamp(3rem, 14vw, 4.1rem); }
+      .lede { max-width: 340px; font-size: .87rem; }
+      .search-desk { padding: 12px; }
+      .search-row { min-height: 56px; }
+      .search-symbol { width: 40px; }
+      .search-submit { min-width: 48px; width: 48px; font-size: 0; }
+      .search-submit svg { width: 18px; height: 18px; }
+      .shortcut { display: none; }
+      .desk-meta { justify-content: flex-start; }
+      .suggestions { justify-content: flex-start; }
+      .suggestions-label { flex-basis: 100%; }
+      .source-list { grid-template-columns: 1fr; }
+      footer { align-items: flex-start; flex-direction: column; gap: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="shell topbar">
+    <a class="brand" href="#home" aria-label="SIGNALHUB, home">
+      <img class="brand-logo" src="signalhub-logo.svg" alt="SIGNALHUB">
+    </a>
+    <nav class="topnav" aria-label="Main navigation">
+      <span class="date-stamp" id="today"></span>
+      <a href="#sources">Trusted sources</a>
+      <a href="#recent">Recent searches</a>
+    </nav>
+  </header>
+
+  <main class="shell main" id="home">
+    <section class="hero" aria-labelledby="page-title">
+      <p class="eyebrow">A clearer way to explore</p>
+      <h1 id="page-title">Find the <em>signal.</em></h1>
+      <p class="lede">Search across the web, explore trusted references, and follow the questions worth asking.</p>
+
+      <form class="search-desk" id="search-form" autocomplete="off">
+        <div class="search-modes" role="group" aria-label="Choose a search category">
+          <button class="mode" type="button" data-mode="web" aria-pressed="true">Web</button>
+          <button class="mode" type="button" data-mode="news" aria-pressed="false">News</button>
+          <button class="mode" type="button" data-mode="images" aria-pressed="false">Images</button>
+          <button class="mode" type="button" data-mode="videos" aria-pressed="false">Videos</button>
+          <button class="mode" type="button" data-mode="maps" aria-pressed="false">Maps</button>
+          <button class="mode" type="button" data-mode="scholar" aria-pressed="false">Scholar</button>
+        </div>
+        <div class="search-row">
+          <span class="search-symbol" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.2 4.2"></path></svg>
+          </span>
+          <input class="query" id="query" type="search" name="q" placeholder="What would you like to find?" aria-label="Search the internet" required>
+          <button class="search-submit" type="submit">
+            Search
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+          </button>
+        </div>
+        <div class="desk-meta">
+          <label class="provider-control" for="provider">Search with
+            <select id="provider" aria-label="Choose search engine">
+              <option value="google">Google</option>
+              <option value="duckduckgo">DuckDuckGo</option>
+              <option value="bing">Bing</option>
+            </select>
+          </label>
+          <span class="shortcut">Press <kbd>/</kbd> to search</span>
+        </div>
+      </form>
+
+      <div class="suggestions" aria-label="Suggested searches">
+        <span class="suggestions-label">Try exploring</span>
+        <button class="suggestion" type="button">how solar panels work</button>
+        <button class="suggestion" type="button">healthy sleep habits</button>
+        <button class="suggestion" type="button">history of Liberia</button>
+        <button class="suggestion" type="button">learn Python basics</button>
+      </div>
+    </section>
+
+    <aside class="ad-placement" id="ad-placement" aria-label="Advertisement" hidden>
+      <p class="ad-label">Advertisement</p>
+      <ins class="adsbygoogle"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+    </aside>
+
+    <div class="lower-grid">
+      <section id="sources" aria-labelledby="sources-title">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">A good place to begin</p>
+            <h2 id="sources-title">Trusted starting points</h2>
+          </div>
+          <p class="section-note">Useful corners of the open web</p>
+        </div>
+        <div class="source-list">
+          <a class="source" href="https://www.britannica.com/" target="_blank" rel="noopener noreferrer">
+            <span class="source-icon" aria-hidden="true">B</span><span><span class="source-name">Encyclopaedia Britannica</span><span class="source-desc">Carefully edited reference articles</span></span><span class="source-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="source" href="https://scholar.google.com/" target="_blank" rel="noopener noreferrer">
+            <span class="source-icon" aria-hidden="true">G</span><span><span class="source-name">Google Scholar</span><span class="source-desc">Research papers and academic work</span></span><span class="source-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="source" href="https://www.reuters.com/world/" target="_blank" rel="noopener noreferrer">
+            <span class="source-icon" aria-hidden="true">R</span><span><span class="source-name">Reuters</span><span class="source-desc">International reporting and updates</span></span><span class="source-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="source" href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener noreferrer">
+            <span class="source-icon" aria-hidden="true">P</span><span><span class="source-name">PubMed</span><span class="source-desc">Biomedical and life sciences research</span></span><span class="source-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="source" href="https://ourworldindata.org/" target="_blank" rel="noopener noreferrer">
+            <span class="source-icon" aria-hidden="true">OW</span><span><span class="source-name">Our World in Data</span><span class="source-desc">Evidence and data on global challenges</span></span><span class="source-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="source" href="https://www.nasa.gov/" target="_blank" rel="noopener noreferrer">
+            <span class="source-icon" aria-hidden="true">N</span><span><span class="source-name">NASA</span><span class="source-desc">Space, Earth, and science discoveries</span></span><span class="source-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <section class="partner-recommendations" id="partner-recommendations" aria-labelledby="partner-title" hidden>
+          <h3 id="partner-title">Recommended tools</h3>
+          <p class="partner-disclosure">Some links are affiliate links. If you buy through them, SIGNALHUB may earn a commission at no extra cost to you.</p>
+          <div class="partner-list" id="partner-list"></div>
+        </section>
+      </section>
+
+      <aside class="side-panel" id="recent" aria-labelledby="recent-title">
+        <div class="recent-head">
+          <div>
+            <p class="section-kicker">Kept on this device</p>
+            <h2 id="recent-title">Recent searches</h2>
+          </div>
+          <button class="clear-recent" id="clear-recent" type="button" hidden>Clear</button>
+        </div>
+        <ul class="recent-list" id="recent-list" aria-live="polite"></ul>
+        <p class="privacy-note">Search history stays in this browser. Searches open with your chosen search engine. If ads or affiliate links are enabled, those providers may process data under their own privacy policies.</p>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="shell">
+    <p>© <span id="year"></span> Junior P. Saydee · Stay curious.</p>
+    <p><a href="#home">Back to search ↑</a></p>
+  </footer>
+
+  <script>
+    (() => {
+      const form = document.querySelector("#search-form");
+      const input = document.querySelector("#query");
+      const provider = document.querySelector("#provider");
+      const recentList = document.querySelector("#recent-list");
+      const clearButton = document.querySelector("#clear-recent");
+      const modes = [...document.querySelectorAll(".mode")];
+      const storageKey = "junior-search-desk-history";
+      // Replace these with the IDs from your approved AdSense account and ad unit.
+      const adsenseClient = "";
+      const adsenseSlot = "";
+      // Add only real HTTPS tracking links from affiliate programs you have joined.
+      // Example: { title: "Partner name", description: "What it offers", url: "https://..." }
+      const affiliateOffers = [];
+      let activeMode = "web";
+      let recentSearches = [];
+
+      const searchUrls = {
+        google: {
+          web: "https://www.google.com/search?q=",
+          news: "https://www.google.com/search?tbm=nws&q=",
+          images: "https://www.google.com/search?tbm=isch&q=",
+          videos: "https://www.google.com/search?tbm=vid&q=",
+          maps: "https://www.google.com/maps/search/?api=1&query=",
+          scholar: "https://scholar.google.com/scholar?q="
+        },
+        duckduckgo: { web: "https://duckduckgo.com/?q=" },
+        bing: { web: "https://www.bing.com/search?q=" }
+      };
+
+      const safeReadHistory = () => {
+        try {
+          const value = JSON.parse(localStorage.getItem(storageKey) || "[]");
+          return Array.isArray(value) ? value.filter(item => typeof item === "string").slice(0, 6) : [];
+        } catch {
+          return [];
+        }
+      };
+
+      const renderHistory = () => {
+        recentList.replaceChildren();
+        clearButton.hidden = recentSearches.length === 0;
+        if (recentSearches.length === 0) {
+          const empty = document.createElement("li");
+          empty.className = "empty-recent";
+          empty.textContent = "Your recent searches will appear here.";
+          recentList.append(empty);
+          return;
+        }
+        recentSearches.forEach(query => {
+          const item = document.createElement("li");
+          item.className = "recent-item";
+          const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          icon.setAttribute("viewBox", "0 0 24 24");
+          icon.setAttribute("fill", "none");
+          icon.setAttribute("stroke", "currentColor");
+          icon.setAttribute("stroke-width", "1.8");
+          icon.setAttribute("aria-hidden", "true");
+          const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          circle.setAttribute("cx", "10.8"); circle.setAttribute("cy", "10.8"); circle.setAttribute("r", "6.8");
+          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          path.setAttribute("d", "m16 16 4.2 4.2");
+          icon.append(circle, path);
+          const button = document.createElement("button");
+          button.className = "recent-query";
+          button.type = "button";
+          button.textContent = query;
+          button.title = `Search again for ${query}`;
+          button.addEventListener("click", () => { input.value = query; form.requestSubmit(); });
+          item.append(icon, button);
+          recentList.append(item);
+        });
+      };
+
+      const setupAds = () => {
+        if (!adsenseClient && !adsenseSlot) return;
+        if (!/^ca-pub-\d+$/.test(adsenseClient) || !/^\d+$/.test(adsenseSlot)) {
+          console.error("AdSense is not configured. Set a valid publisher ID and ad slot ID.");
+          return;
+        }
+
+        const ad = document.querySelector(".adsbygoogle");
+        ad.setAttribute("data-ad-client", adsenseClient);
+        ad.setAttribute("data-ad-slot", adsenseSlot);
+        document.querySelector("#ad-placement").hidden = false;
+
+        const script = document.createElement("script");
+        script.async = true;
+        script.crossOrigin = "anonymous";
+        script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(adsenseClient)}`;
+        script.onload = () => {
+          window.adsbygoogle = window.adsbygoogle || [];
+          window.adsbygoogle.push({});
+        };
+        script.onerror = () => console.error("The Google AdSense script failed to load.");
+        document.head.append(script);
+      };
+
+      const setupAffiliateOffers = () => {
+        if (affiliateOffers.length === 0) return;
+
+        const section = document.querySelector("#partner-recommendations");
+        const list = document.querySelector("#partner-list");
+        affiliateOffers.forEach(offer => {
+          let destination;
+          try {
+            destination = new URL(offer.url);
+          } catch {
+            console.error("An affiliate offer has an invalid URL.", offer);
+            return;
+          }
+          if (destination.protocol !== "https:" || !offer.title || !offer.description) {
+            console.error("Affiliate offers require a title, description, and HTTPS URL.", offer);
+            return;
+          }
+
+          const item = document.createElement("div");
+          item.className = "partner-offer";
+          const link = document.createElement("a");
+          link.className = "partner-link";
+          link.href = destination.href;
+          link.target = "_blank";
+          link.rel = "sponsored nofollow noopener noreferrer";
+          link.textContent = offer.title;
+          link.setAttribute("aria-label", `${offer.title}: ${offer.description}`);
+          const description = document.createElement("p");
+          description.className = "partner-description";
+          description.textContent = offer.description;
+          item.append(link, description);
+          list.append(item);
+        });
+        section.hidden = list.childElementCount === 0;
+      };
+
+      const getSearchUrl = query => {
+        const engine = provider.value;
+        const categoryUrls = searchUrls[engine];
+        const baseUrl = categoryUrls[activeMode] || searchUrls.google[activeMode] || searchUrls.google.web;
+        return baseUrl + encodeURIComponent(query);
+      };
+
+      modes.forEach(button => button.addEventListener("click", () => {
+        activeMode = button.dataset.mode;
+        modes.forEach(mode => mode.setAttribute("aria-pressed", String(mode === button)));
+        input.placeholder = activeMode === "web" ? "What would you like to find?" : `Search ${activeMode}...`;
+        if (activeMode !== "web") provider.value = "google";
+      }));
+
+      document.querySelectorAll(".suggestion").forEach(button => button.addEventListener("click", () => {
+        input.value = button.textContent;
+        form.requestSubmit();
+      }));
+
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        const query = input.value.trim();
+        if (!query) { input.focus(); return; }
+        recentSearches = [query, ...recentSearches.filter(item => item.toLowerCase() !== query.toLowerCase())].slice(0, 6);
+        try { localStorage.setItem(storageKey, JSON.stringify(recentSearches)); } catch { /* Search still works when storage is unavailable. */ }
+        renderHistory();
+        window.open(getSearchUrl(query), "_blank", "noopener,noreferrer");
+      });
+
+      clearButton.addEventListener("click", () => {
+        recentSearches = [];
+        try { localStorage.removeItem(storageKey); } catch { /* The visible list can still be cleared. */ }
+        renderHistory();
+      });
+
+      document.addEventListener("keydown", event => {
+        if (event.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
+          event.preventDefault(); input.focus();
+        }
+        if (event.key === "Escape" && document.activeElement === input) input.value = "";
+      });
+
+      const now = new Date();
+      document.querySelector("#year").textContent = now.getFullYear();
+      document.querySelector("#today").textContent = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" }).format(now);
+      recentSearches = safeReadHistory();
+      renderHistory();
+      setupAds();
+      setupAffiliateOffers();
+    })();
+  </script>
+</body>
+</html>
